@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVEDA 蘊活養髮處方箋 — 專屬頭皮與髮量檢測</title>
+  <style>
+    /* =========================================
+       1. 設計變數與基礎重置 (Design Tokens & Reset)
+       ========================================= */
+    :root {
+      --bg-cream: #F8F5F0;
+      --bg-card: #FFFFFF;
+      --primary-plum: #4A2538;
+      --primary-plum-dark: #361928;
+      --primary-plum-soft: rgba(74, 37, 56, 0.08);
+      --accent-sage: #5F7A61;
+      --accent-sage-soft: rgba(95, 122, 97, 0.12);
+      --accent-gold: #C6A467;
+      --accent-gold-soft: rgba(198, 164, 103, 0.15);
+      --text-main: #2E2429;
+      --text-muted: #6B5E64;
+      --border-soft: rgba(198, 164, 103, 0.35);
+      --shadow-card: 0 18px 45px rgba(74, 37, 56, 0.08), 0 4px 12px rgba(74, 37, 56, 0.04);
+      --shadow-btn: 0 8px 20px rgba(74, 37, 56, 0.2);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", "Hiragino Sans GB", sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    /* =========================================
+       2. 背景植萃光暈與浮動粒子
+       ========================================= */
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .glow-orb.orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #E3D1C1 0%, transparent 70%);
+      top: -80px;
+      left: -80px;
+    }
+
+    .glow-orb.orb-2 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #D4E0D5 0%, transparent 70%);
+      bottom: -100px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+
+    .glow-orb.orb-3 {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(74, 37, 56, 0.14) 0%, transparent 70%);
+      top: 40%;
+      right: 10%;
+      animation-delay: -9s;
+    }
+
+    .botanical-leaf {
+      position: absolute;
+      opacity: 0.12;
+      animation: floatLeaf 12s ease-in-out infinite;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, 35px) scale(1.08); }
+    }
+
+    @keyframes floatLeaf {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(12deg); }
+    }
+
+    /* =========================================
+       3. 主容器與卡片樣式
+       ========================================= */
+    .app-container {
+      width: 100%;
+      max-width: 760px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 18px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .brand-logo {
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: var(--primary-plum);
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo::before,
+    .brand-logo::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--accent-gold);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-plum), var(--accent-gold), var(--accent-sage));
+    }
+
+    /* 畫面切換狀態 */
+    .screen {
+      display: none;
+      animation: slideUpFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       4. 歡迎頁面 (Start Screen)
+       ========================================= */
+    .start-screen {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .promo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+      border: 1px solid rgba(95, 122, 97, 0.3);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .hero-illustration {
+      margin: 0 auto 20px;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-gold-soft) 0%, rgba(248, 245, 240, 0.2) 70%);
+      border: 1px dashed rgba(198, 164, 103, 0.5);
+    }
+
+    .start-title {
+      font-size: 1.95rem;
+      color: var(--primary-plum);
+      line-height: 1.35;
+      margin-bottom: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .start-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 440px;
+      margin: 0 auto 30px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 36px;
+      border-radius: var(--radius-pill);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-plum) 0%, var(--primary-plum-dark) 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+      border: 1px solid rgba(198, 164, 103, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(74, 37, 56, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary-plum);
+      border: 1px solid var(--accent-gold);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-gold-soft);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--primary-plum);
+      background: var(--primary-plum-soft);
+    }
+
+    /* =========================================
+       5. 問答關卡 (Quiz Screen)
+       ========================================= */
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .step-indicator {
+      font-size: 0.88rem;
+      color: var(--accent-sage);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #EAE3DC;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, var(--accent-sage), var(--accent-gold), var(--primary-plum));
+      border-radius: var(--radius-pill);
+      transition: width 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .question-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold);
+      padding: 2px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: 1.38rem;
+      color: var(--primary-plum);
+      margin-bottom: 24px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #FCFAF7;
+      border: 1.5px solid #E5DDD5;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: var(--transition);
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text-main);
+      font-size: 0.98rem;
+      line-height: 1.45;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent-gold);
+      background: #FFFFFF;
+      transform: translateX(4px);
+      box-shadow: 0 6px 16px rgba(74, 37, 56, 0.06);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary-plum);
+      background: var(--primary-plum-soft);
+      transform: scale(0.99);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #EFE9E2;
+      color: var(--primary-plum);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .option-btn:hover .option-letter {
+      background: var(--accent-gold);
+      color: #FFFFFF;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--primary-plum);
+      color: #FFFFFF;
+    }
+
+    /* =========================================
+       6. 分析中過場動畫 (Analyzing Screen)
+       ========================================= */
+    .analyzing-screen {
+      text-align: center;
+      padding: 50px 10px;
+    }
+
+    .botanical-spinner {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 24px;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(198, 164, 103, 0.25);
+      border-top-color: var(--primary-plum);
+      border-right-color: var(--accent-sage);
+      animation: spin 1.2s linear infinite;
+    }
+
+    .spinner-core {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: var(--accent-sage-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseCore 1.4s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .analyzing-title {
+      font-size: 1.25rem;
+      color: var(--primary-plum);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .analyzing-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* =========================================
+       7. 結果推薦頁 (Result Screen)
+       ========================================= */
+    .result-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .match-badge {
+      background: linear-gradient(135deg, var(--primary-plum), #6B3652);
+      color: #FFFFFF;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      color: var(--accent-gold);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .result-hero {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      align-items: center;
+      background: #FCFAF7;
+      border: 1px solid rgba(198, 164, 103, 0.35);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .product-visual {
+      width: 100%;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #EFE7DF 0%, #FCFAF7 75%);
+      border-radius: 14px;
+      border: 1px solid rgba(74, 37, 56, 0.06);
+    }
+
+    .product-info h2 {
+      font-size: 1.32rem;
+      color: var(--primary-plum);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .product-price {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent-sage);
+      margin-bottom: 10px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .product-features {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .product-reason {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 0 8px 8px 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* 滿額贈進度條 */
+    .gift-progress-box {
+      background: #FFFFFF;
+      border: 1px solid #E5DDD5;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .gift-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gift-status-ok {
+      color: var(--accent-sage);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gift-status-near {
+      color: #B06A2E;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gift-track {
+      width: 100%;
+      height: 10px;
+      background: #ECE5DD;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .gift-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gift-fill.ok {
+      background: linear-gradient(90deg, var(--accent-sage), #7EA080);
+    }
+
+    .gift-fill.near {
+      background: linear-gradient(90deg, var(--accent-gold), #D49B54);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .action-row .btn {
+      flex: 1;
+      min-width: 160px;
+      padding: 13px 20px;
+    }
+
+    /* 其他產品比較區 */
+    .others-section {
+      border-top: 1px dashed var(--border-soft);
+      padding-top: 22px;
+    }
+
+    .others-title {
+      font-size: 0.98rem;
+      color: var(--primary-plum);
+      margin-bottom: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .others-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: #FCFAF7;
+      border: 1px solid #E5DDD5;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .mini-card:hover {
+      border-color: var(--accent-gold);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(74, 37, 56, 0.08);
+      background: #FFFFFF;
+    }
+
+    .mini-card.current-view {
+      border-color: var(--primary-plum);
+      background: var(--primary-plum-soft);
+    }
+
+    .mini-match {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-plum);
+      background: var(--accent-gold-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .mini-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.6em;
+    }
+
+    .mini-price {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-sage);
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--primary-plum);
+      color: #FFFFFF;
+      padding: 13px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 0.92rem;
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+      box-shadow: 0 12px 30px rgba(74, 37, 56, 0.35);
+      border: 1px solid rgba(198, 164, 103, 0.5);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================================
+       8. RWD 響應式調整
+       ========================================= */
+    @media (max-width: 640px) {
+      .card {
+        padding: 26px 20px;
+      }
+
+      .start-title {
+        font-size: 1.55rem;
+      }
+
+      .question-text {
+        font-size: 1.18rem;
+      }
+
+      .result-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 18px;
+      }
+
+      .product-reason {
+        border-left: none;
+        border-top: 3px solid var(--accent-gold);
+        border-radius: 0 0 8px 8px;
+      }
+
+      .others-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        gap: 10px;
+      }
+
+      .mini-name {
+        min-height: auto;
+        margin-bottom: 0;
+        flex: 1;
+      }
+
+      .mini-match {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景植萃光暈與裝飾葉片 -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <svg class="botanical-leaf" style="top: 12%; left: 6%; width: 90px;" viewBox="0 0 100 100" fill="#5F7A61">
+      <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z M50 15 L50 85" stroke="#4A2538" stroke-width="1.5" />
+    </svg>
+    <svg class="botanical-leaf" style="bottom: 14%; right: 7%; width: 110px; animation-delay: -4s;" viewBox="0 0 100 100" fill="#C6A467">
+      <path d="M50 5 C15 30, 15 70, 50 95 C85 70, 85 30, 50 5 Z" />
+    </svg>
+  </div>
+
+  <main class="app-container">
+    <header class="brand-header">
+      <div class="brand-logo">AVEDA • INVATI ULTRA ADVANCED</div>
+    </header>
+
+    <section class="card">
+      <!-- 1. 歡迎頁面 (Start Screen) -->
+      <div id="startScreen" class="screen active start-screen">
+        <div class="promo-badge">
+          <span>🌿</span>
+          <span>限時活動：12/15 - 12/22 滿 $5,000 贈頭皮調理液 10ml</span>
+        </div>
+
+        <div class="hero-illustration" aria-hidden="true">
+          <svg width="92" height="92" viewBox="0 0 120 120" fill="none">
+            <!-- 優雅瓶身剪影 -->
+            <rect x="44" y="28" width="32" height="72" rx="10" fill="#4A2538" />
+            <rect x="52" y="16" width="16" height="12" rx="3" fill="#361928" />
+            <rect x="49" y="11" width="22" height="6" rx="2" fill="#C6A467" />
+            <rect x="50" y="50" width="20" height="26" rx="3" fill="rgba(248,245,240,0.88)" />
+            <line x1="54" y1="58" x2="66" y2="58" stroke="#4A2538" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="54" y1="64" x2="66" y2="64" stroke="#5F7A61" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="56" y1="70" x2="64" y2="70" stroke="#C6A467" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- 植萃葉片 -->
+            <path d="M26 88 C18 72, 24 52, 42 46 C40 66, 36 80, 26 88 Z" fill="#5F7A61" opacity="0.88"/>
+            <path d="M94 86 C102 70, 96 50, 78 44 C80 64, 84 78, 94 86 Z" fill="#C6A467" opacity="0.75"/>
+          </svg>
+        </div>
+
+        <h1 class="start-title">AVEDA 蘊活養髮處方箋<br>專屬頭皮與髮量檢測</h1>
+        <p class="start-subtitle">30 秒互動檢測，找出你的專屬豐盈養髮方案，精準配對最適合你的植萃洗護組合。</p>
+
+        <button id="startBtn" class="btn btn-primary" type="button">
+          <span>開始檢測</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- 2. 互動問答關卡 (Quiz Screen) -->
+      <div id="quizScreen" class="screen">
+        <div class="quiz-topbar">
+          <button id="backBtn" class="btn btn-ghost" type="button">← 返回上一題</button>
+          <span id="stepIndicator" class="step-indicator">第 1 / 4 題</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div id="questionContainer">
+          <span id="questionTag" class="question-tag">髮質與困擾</span>
+          <h2 id="questionText" class="question-text"></h2>
+          <div id="optionsList" class="options-list"></div>
+        </div>
+      </div>
+
+      <!-- 3. 分析中過場動畫 (Analyzing Screen) -->
+      <div id="analyzingScreen" class="screen analyzing-screen">
+        <div class="botanical-spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-core">
+            <svg width="36" height="36" viewBox="0 0 60 60" fill="none">
+              <path d="M30 8 C14 20, 10 40, 30 52 C50 40, 46 20, 30 8 Z" fill="#5F7A61" />
+              <path d="M30 16 L30 48" stroke="#F8F5F0" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="analyzing-title">正在為你調配專屬植萃處方箋...</h2>
+        <p class="analyzing-sub">結合你的頭皮狀態、洗護習慣與預算偏好進行配對</p>
+      </div>
+
+      <!-- 4. 專屬推薦結果頁 (Result Screen) -->
+      <div id="resultScreen" class="screen">
+        <div class="result-badge-row">
+          <span class="result-label" id="resultLabel">✦ 你的專屬處方箋</span>
+          <span class="match-badge" id="matchBadge">契合度 95%</span>
+        </div>
+
+        <div class="result-hero">
+          <div class="product-visual" id="productVisual"></div>
+          <div class="product-info">
+            <h2 id="productName"></h2>
+            <div class="product-price" id="productPrice"></div>
+            <p class="product-features" id="productFeatures"></p>
+            <p class="product-reason" id="productReason"></p>
+          </div>
+        </div>
+
+        <!-- 滿額贈達成進度條 -->
+        <div class="gift-progress-box">
+          <div class="gift-progress-header">
+            <span id="giftStatusText"></span>
+            <span id="giftAmountText" style="color: var(--text-muted); font-size: 0.84rem;"></span>
+          </div>
+          <div class="gift-track">
+            <div id="giftFill" class="gift-fill"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="cartBtn" class="btn btn-primary" type="button">🛍 我要購買的品項</button>
+          <button id="restartBtn" class="btn btn-secondary" type="button">↺ 重新測驗</button>
+        </div>
+
+        <!-- 其餘 3 款產品比較區 -->
+        <div class="others-section">
+          <div class="others-title">
+            <span>其他 3 款推薦組合（點擊切換預覽）</span>
+          </div>
+          <div id="othersGrid" class="others-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast 通知元件 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * 請將下方網址替換為你部署 Google Apps Script 後取得的「網頁應用程式網址 (Web App URL)」
+     */
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_6GGLK9s-Z-fCtRbT8snvK7uuhqiavQJHdC2TrB8Z0rh1t3m9Wu8xITlVHt1Arbc/exec";
+
+    /**
+     * 四款 AVEDA 蘊活系列產品資料與 SVG 插畫
+     */
+    const PRODUCTS = {
+      A: {
+        id: "A",
+        name: "【AVEDA】蘊活煥欣豐盈養髮組",
+        price: 5800,
+        features: "特色：5 款任選（蘊活煥欣 / 蘊活淨瑕 / 花植結構等），一次配齊整套養護，符合滿 $5,000 贈頭皮調理液 10ml！",
+        reason: "推薦理由：你重視髮根蓬鬆與整體養護的完整度，這款組合不僅能依需求自由挑選，價格更剛好跨越滿額贈門檻，CP 值與自由度兼備。",
+        svg: `
+          <svg width="160" height="160" viewBox="0 0 180 160" fill="none">
+            <rect x="26" y="44" width="28" height="92" rx="8" fill="#4A2538"/>
+            <rect x="33" y="34" width="14" height="10" rx="2" fill="#361928"/>
+            <rect x="64" y="30" width="32" height="106" rx="10" fill="#5A2F46"/>
+            <rect x="72" y="18" width="16" height="12" rx="3" fill="#C6A467"/>
+            <rect x="106" y="54" width="26" height="82" rx="8" fill="#4A2538"/>
+            <rect x="112" y="44" width="14" height="10" rx="2" fill="#361928"/>
+            <rect x="138" y="84" width="20" height="52" rx="5" fill="#5F7A61"/>
+            <rect x="70" y="62" width="20" height="28" rx="3" fill="#F8F5F0" opacity="0.9"/>
+            <text x="80" y="80" text-anchor="middle" font-size="8" fill="#4A2538" font-weight="bold">5款</text>
+          </svg>`
+      },
+      B: {
+        id: "B",
+        name: "【AVEDA】蘊活煥欣潤髮乳 1000ml",
+        price: 6000,
+        features: "特色：頭皮護理、立即提升視覺髮量，限時必買送明星洗潤組 + 頭皮精華，符合滿 $5,000 贈頭皮調理液 10ml！",
+        reason: "推薦理由：專為害怕潤髮乳扁塌、又想改善毛躁打結的你設計。1000ml 大容量潤髮搭配旅行隨身贈品，在家與出差都能維持輕盈豐盈。",
+        svg: `
+          <svg width="160" height="160" viewBox="0 0 180 160" fill="none">
+            <rect x="52" y="34" width="52" height="106" rx="16" fill="#4A2538"/>
+            <rect x="68" y="20" width="20" height="14" rx="3" fill="#361928"/>
+            <path d="M68 20 L88 20 L92 14 L64 14 Z" fill="#C6A467"/>
+            <rect x="62" y="64" width="32" height="38" rx="4" fill="#F8F5F0" opacity="0.92"/>
+            <text x="78" y="86" text-anchor="middle" font-size="8" fill="#4A2538" font-weight="bold">1000ml</text>
+            <rect x="116" y="76" width="22" height="64" rx="6" fill="#5A2F46"/>
+            <rect x="142" y="92" width="16" height="48" rx="4" fill="#5F7A61"/>
+          </svg>`
+      },
+      C: {
+        id: "C",
+        name: "【AVEDA】蘊活豐盈大容量彈力洗潤組",
+        price: 6800,
+        features: "特色：內含蘊活煥欣洗髮精 1000ml 等大容量組合，限時必買送明星洗潤組 + 頭皮精華，符合滿 $5,000 贈頭皮調理液 10ml！",
+        reason: "推薦理由：最適合講求實用與高單品容量的你！一次囤足 1000ml 大容量洗潤，還把明星洗潤與頭皮精華贈品拿滿，全家共用也超划算。",
+        svg: `
+          <svg width="160" height="160" viewBox="0 0 180 160" fill="none">
+            <rect x="28" y="26" width="46" height="112" rx="14" fill="#4A2538"/>
+            <rect x="42" y="12" width="18" height="14" rx="3" fill="#C6A467"/>
+            <rect x="82" y="34" width="46" height="104" rx="14" fill="#5A2F46"/>
+            <rect x="96" y="20" width="18" height="14" rx="3" fill="#361928"/>
+            <rect x="136" y="74" width="24" height="64" rx="6" fill="#5F7A61"/>
+            <text x="51" y="84" text-anchor="middle" font-size="8" fill="#F8F5F0" font-weight="bold">1L</text>
+            <text x="105" y="90" text-anchor="middle" font-size="8" fill="#F8F5F0" font-weight="bold">1L</text>
+          </svg>`
+      },
+      D: {
+        id: "D",
+        name: "【AVEDA】蘊活煥欣豐盈菁華兩件組 (150mlx2)",
+        price: 4400,
+        features: "特色：全新包裝養髮精華，限時必買送蘊活明星組任選。（貼心小提醒：再加購 $600 即可達滿 $5,000 贈頭皮調理液 10ml！）",
+        reason: "推薦理由：你非常懂得從「頭皮肌底」著手保養！雙瓶 150ml 菁華組讓你每天吹髮前都能安心按摩滋養，小資預算也能輕鬆入手明星品。",
+        svg: `
+          <svg width="160" height="160" viewBox="0 0 180 160" fill="none">
+            <rect x="40" y="42" width="38" height="94" rx="10" fill="#4A2538"/>
+            <rect x="52" y="26" width="14" height="16" rx="2" fill="#C6A467"/>
+            <path d="M52 26 L44 20" stroke="#C6A467" stroke-width="4" stroke-linecap="round"/>
+            <rect x="90" y="42" width="38" height="94" rx="10" fill="#5A2F46"/>
+            <rect x="102" y="26" width="14" height="16" rx="2" fill="#C6A467"/>
+            <path d="M102 26 L94 20" stroke="#C6A467" stroke-width="4" stroke-linecap="round"/>
+            <rect x="136" y="88" width="22" height="48" rx="6" fill="#5F7A61"/>
+            <text x="59" y="92" text-anchor="middle" font-size="7" fill="#F8F5F0">150ml</text>
+            <text x="109" y="92" text-anchor="middle" font-size="7" fill="#F8F5F0">150ml</text>
+          </svg>`
+      }
+    };
+
+    /**
+     * 4 道互動測驗題目
+     */
+    const QUESTIONS = [
+      {
+        tag: "第 1 題 • 髮質與困擾",
+        text: "最近照鏡子或梳頭時，你最在意哪個狀況？",
+        options: [
+          { key: "A", label: "髮根容易扁塌、視覺髮量減少，想加強日常養護" },
+          { key: "B", label: "洗完頭容易毛躁打結，但又怕潤髮乳讓頭髮更塌" },
+          { key: "C", label: "全家或自己每天都要洗頭，想一次囤足高 CP 值洗潤組" },
+          { key: "D", label: "頭皮偏乾或需要深層滋養，想集中火力在「頭皮精華」護理" }
+        ]
+      },
+      {
+        tag: "第 2 題 • 日常洗護習慣",
+        text: "你平常在浴室裡的保養習慣是？",
+        options: [
+          { key: "A", label: "喜歡一次搞定，從洗髮、潤髮到養護整套搭配好" },
+          { key: "B", label: "洗髮精還有，目前最缺一瓶能撐腰的「大容量潤髮乳」" },
+          { key: "C", label: "講求實用，偏好 1000ml 大容量洗潤組合慢慢用" },
+          { key: "D", label: "每天吹髮前一定會噴頭皮精華並搭配按摩" }
+        ]
+      },
+      {
+        tag: "第 3 題 • 預算考量",
+        text: "這次入手的理想預算區間是？",
+        options: [
+          { key: "A", label: "$5,000 ~ $6,000 左右（想順便湊到滿額贈 $5,000！）" },
+          { key: "B", label: "$6,000 左右（重視單品大容量與贈品豐富度）" },
+          { key: "C", label: "$6,500 以上（想直接入手最澎湃的大容量豪華組）" },
+          { key: "D", label: "$4,500 以內（小資輕鬆入手明星菁華）" }
+        ]
+      },
+      {
+        tag: "第 4 題 • 贈品偏好",
+        text: "如果買就送好禮，你最想要哪一種？",
+        options: [
+          { key: "A", label: "喜歡「5 款任選」的自由度，能客製化自己的養髮組" },
+          { key: "B", label: "送「明星洗潤組 + 頭皮精華」隨身包，出差旅行超方便" },
+          { key: "C", label: "就是要大容量 + 完整洗潤與頭皮精華贈品一次拿滿" },
+          { key: "D", label: "送「蘊活明星組任選」，能體驗更多同系列明星品" }
+        ]
+      }
+    ];
+
+    const GIFT_THRESHOLD = 5000;
+
+    // 遊戲狀態
+    let currentStep = 0;
+    let answers = []; // 儲存每題選擇的 key (A/B/C/D)
+    let scores = { A: 0, B: 0, C: 0, D: 0 };
+    let topProductId = "A";
+    let currentPreviewId = "A";
+    let isTransitioning = false;
+    let toastTimer = null;
+
+    // DOM 元素
+    const screens = {
+      start: document.getElementById("startScreen"),
+      quiz: document.getElementById("quizScreen"),
+      analyzing: document.getElementById("analyzingScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    const stepIndicator = document.getElementById("stepIndicator");
+    const progressFill = document.getElementById("progressFill");
+    const questionTag = document.getElementById("questionTag");
+    const questionText = document.getElementById("questionText");
+    const optionsList = document.getElementById("optionsList");
+    const backBtn = document.getElementById("backBtn");
+
+    /**
+     * 切換畫面
+     */
+    function showScreen(name) {
+      Object.values(screens).forEach((el) => el.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    /**
+     * 渲染當前題目
+     */
+    function renderQuestion() {
+      const q = QUESTIONS[currentStep];
+      stepIndicator.textContent = `第 ${currentStep + 1} / ${QUESTIONS.length} 題`;
+      progressFill.style.width = `${((currentStep + 1) / QUESTIONS.length) * 100}%`;
+      backBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
+
+      questionTag.textContent = q.tag;
+      questionText.textContent = q.text;
+      optionsList.innerHTML = "";
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        if (answers[currentStep] === opt.key) {
+          btn.classList.add("selected");
+        }
+        btn.innerHTML = `
+          <span class="option-letter">${opt.key}</span>
+          <span>${opt.label}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectOption(opt.key, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    /**
+     * 處理點擊選項
+     */
+    function handleSelectOption(key, btnEl) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      // 視覺選中回饋
+      optionsList.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+
+      answers[currentStep] = key;
+
+      setTimeout(() => {
+        if (currentStep < QUESTIONS.length - 1) {
+          currentStep++;
+          renderQuestion();
+        } else {
+          startAnalyzing();
+        }
+        isTransitioning = false;
+      }, 280);
+    }
+
+    /**
+     * 計算各產品配對分數與契合度百分比
+     */
+    function calculateScores() {
+      scores = { A: 0, B: 0, C: 0, D: 0 };
+      answers.forEach((ans) => {
+        if (scores[ans] !== undefined) {
+          scores[ans] += 1;
+        }
+      });
+
+      // 找出最高分產品
+      let maxKey = "A";
+      let maxVal = -1;
+      ["A", "B", "C", "D"].forEach((k) => {
+        if (scores[k] > maxVal) {
+          maxVal = scores[k];
+          maxKey = k;
+        }
+      });
+      topProductId = maxKey;
+      currentPreviewId = maxKey;
+    }
+
+    /**
+     * 根據得分換算友善的契合度百分比
+     */
+    function getMatchPercent(id) {
+      const val = scores[id] || 0;
+      const map = { 4: 98, 3: 94, 2: 86, 1: 74, 0: 62 };
+      return map[val] ?? 68;
+    }
+
+    /**
+     * 進入分析中動畫
+     */
+    function startAnalyzing() {
+      calculateScores();
+      showScreen("analyzing");
+      setTimeout(() => {
+        renderResult(topProductId);
+        showScreen("result");
+      }, 1250);
+    }
+
+    /**
+     * 渲染結果頁主卡片與比較區
+     */
+    function renderResult(productId) {
+      currentPreviewId = productId;
+      const product = PRODUCTS[productId];
+      const matchPercent = getMatchPercent(productId);
+      const isTop = productId === topProductId;
+
+      document.getElementById("resultLabel").textContent = isTop
+        ? "✦ 最適合你的專屬處方箋"
+        : "✦ 其他推薦組合預覽";
+      document.getElementById("matchBadge").textContent = `契合度 ${matchPercent}%`;
+      document.getElementById("productVisual").innerHTML = product.svg;
+      document.getElementById("productName").textContent = product.name;
+      document.getElementById("productPrice").textContent = `NT$ ${product.price.toLocaleString()}`;
+      document.getElementById("productFeatures").textContent = product.features;
+      document.getElementById("productReason").textContent = product.reason;
+
+      // 滿額贈進度條更新
+      const giftStatusText = document.getElementById("giftStatusText");
+      const giftAmountText = document.getElementById("giftAmountText");
+      const giftFill = document.getElementById("giftFill");
+      const ratio = Math.min(100, Math.round((product.price / GIFT_THRESHOLD) * 100));
+
+      giftFill.style.width = `${ratio}%`;
+      if (product.price >= GIFT_THRESHOLD) {
+        giftStatusText.innerHTML = `<span class="gift-status-ok">✔ 已達成滿 $5,000 贈「頭皮調理液 10ml」</span>`;
+        giftAmountText.textContent = "100% 達標";
+        giftFill.className = "gift-fill ok";
+      } else {
+        const diff = GIFT_THRESHOLD - product.price;
+        giftStatusText.innerHTML = `<span class="gift-status-near">★ 再加購 $${diff.toLocaleString()} 即可獲贈「頭皮調理液 10ml」</span>`;
+        giftAmountText.textContent = `${ratio}% 達成`;
+        giftFill.className = "gift-fill near";
+      }
+
+      // 渲染其餘 3 款產品比較卡片
+      const othersGrid = document.getElementById("othersGrid");
+      othersGrid.innerHTML = "";
+      ["A", "B", "C", "D"]
+        .filter((id) => id !== productId)
+        .forEach((id) => {
+          const item = PRODUCTS[id];
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "mini-card";
+          card.innerHTML = `
+            <span class="mini-match">契合度 ${getMatchPercent(id)}%</span>
+            <div class="mini-name">${item.name.replace("【AVEDA】", "")}</div>
+            <div class="mini-price">$${item.price.toLocaleString()}</div>
+          `;
+          card.addEventListener("click", () => {
+            renderResult(id);
+            showToast(`已切換預覽：${item.name.replace("【AVEDA】", "")}`);
+          });
+          othersGrid.appendChild(card);
+        });
+    }
+
+    /**
+     * 顯示優雅的 Toast 提示
+     */
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    // 事件綁定
+    document.getElementById("startBtn").addEventListener("click", () => {
+      currentStep = 0;
+      answers = [];
+      renderQuestion();
+      showScreen("quiz");
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (currentStep > 0 && !isTransitioning) {
+        currentStep--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      currentStep = 0;
+      answers = [];
+      scores = { A: 0, B: 0, C: 0, D: 0 };
+      showScreen("start");
+    });
+
+    document.getElementById("cartBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("cartBtn");
+      const product = PRODUCTS[currentPreviewId];
+      const matchPercent = getMatchPercent(currentPreviewId);
+      const giftQualified = product.price >= GIFT_THRESHOLD ? "已達標" : `差 $${GIFT_THRESHOLD - product.price}`;
+
+      // 組裝要寫入 Google 試算表的資料（欄位順序與 Code.gs 對應）
+      const payload = {
+        timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+        productId: product.id,
+        productName: product.name,
+        price: product.price,
+        matchPercent: `${matchPercent}%`,
+        giftStatus: giftQualified,
+        answers: answers.join(", ")
+      };
+
+      // 若尚未填入正式 GAS 網址，先以模擬提示顯示
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_SCRIPT_ID")) {
+        showToast(`已紀錄「${product.name}」（請先設定 GAS 網址以寫入試算表）`);
+        return;
+      }
+
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = "⏳ 資料傳送中...";
+
+      try {
+        // 使用 mode: 'no-cors' 與 text/plain 避開瀏覽器 CORS 預檢 (Preflight) 錯誤
+        await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+        showToast(`已送出「${product.name}」至試算表！`);
+      } catch (err) {
+        console.error("送出失敗：", err);
+        showToast("傳送失敗，請稍後再試");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+  </script>
+</body>
+</html>
